@@ -82,3 +82,14 @@ main:has(.barra){padding-bottom:90px}
 .grupos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.grupos .card{margin:0}.grupos b{color:var(--oro)}
 .grupos p{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0}.grupos span{font-size:12px;font-weight:700;padding:4px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--linea)}
 tbody th{white-space:nowrap}
+#bienvenida{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 42%,#1b316b,#070d1f 65%);pointer-events:none;animation:fuera .5s ease 1.6s forwards}
+#bienvenida img{object-fit:contain;margin-bottom:14px;filter:drop-shadow(0 0 28px #e9c46a66);animation:entra .8s cubic-bezier(.2,.8,.2,1) both}
+#bienvenida b{font-size:24px;font-weight:800}#bienvenida span{color:var(--oro);font-weight:700}
+@keyframes entra{from{transform:scale(.7);opacity:0}}@keyframes fuera{to{opacity:0;visibility:hidden}}
+.portada{text-align:center;padding:4px 0 14px}.portada img{object-fit:contain;filter:drop-shadow(0 6px 22px #e9c46a4d)}
+.portada h2{margin:8px 0 0;font-size:24px;font-weight:800}.portada p{margin:2px 0 0}.portada p::first-letter{text-transform:uppercase}
+button.dato{align-items:flex-start;text-align:left;margin:0;color:var(--tx)}button.dato b{font-size:22px}
+@media (prefers-reduced-motion:reduce){#bienvenida{animation-delay:.6s}#bienvenida img{animation:none}}
+.bloqueada{border-style:dashed;background:var(--card)}.bloqueada b{color:var(--mu)}
+.razon{margin-top:5px;font-size:13px;font-weight:700;color:#ff8c9c}
+.candado{font-size:12px;font-weight:800;color:var(--mu);border:1px solid var(--linea);border-radius:10px;padding:7px 10px;white-space:nowrap}
