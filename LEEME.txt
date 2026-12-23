@@ -1,0 +1,34 @@
+BOLSA DE EXTRAS - DEMO
+
+TODOS LOS ARCHIVOS VAN JUNTOS EN LA RAIZ DE UN REPOSITORIO DE GITHUB:
+index.html, styles.css, app.js, config.js, sw.js, manifest.webmanifest, icon-192.png, icon-512.png, escudo.png
+
+1) FIREBASE (para que se sincronice en todos los móviles)
+   - console.firebase.google.com > Crear proyecto (plan gratuito Spark).
+   - Realtime Database > Crear base de datos > ubicación europe-west1 > modo bloqueado.
+   - Pestaña Reglas: pegar lo siguiente y Publicar:
+     {
+       "rules": {
+         "demo": { ".read": "now < 1801436400000", ".write": "now < 1801436400000" }
+       }
+     }
+     (Acceso abierto solo hasta el 31 de enero de 2027. Solo para datos inventados.)
+   - Configuración del proyecto > Tus apps > Web (</>). Copiar firebaseConfig.
+   - En config.js, sustituir la última línea por:
+     export const firebaseConfig = { ...lo copiado... };
+     Comprobar que incluye "databaseURL".
+
+2) GITHUB PAGES
+   - Subir los archivos > Settings > Pages > Deploy from a branch > main / (root).
+   - Compartir el enlace que salga.
+
+3) EN CADA MÓVIL
+   - iPhone (iOS 16.4 o posterior): Safari > Compartir > Añadir a pantalla de inicio.
+   - Android: Chrome > menú > Instalar aplicación.
+   - Abrir, elegir el número de agente y pulsar "Activar avisos".
+
+LIMITACIONES DE LA DEMO
+   - El aviso llega con la app abierta o recién dejada en segundo plano, NO con la app cerrada.
+     El aviso con la app cerrada (push) necesita un servidor de envío: versión real.
+   - El plazo de 12 horas se simula con un botón.
+   - Sin contraseñas. No meter datos reales.
