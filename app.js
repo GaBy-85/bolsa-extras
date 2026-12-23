@@ -36,7 +36,8 @@ let yo = leer('yo') || 'A-19';
 let mes = new Date(2026, 11, 1);
 let multi = false;
 const marcadas = new Set(); // "agente|fecha"
-const gestor = () => yo === 'GESTOR';
+const JEFES = { GESTOR:'Gestor', INSPECTOR:'Inspector' };
+const gestor = () => yo in JEFES;
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // Semanas de trabajo según el grupo (de martes a lunes). Las letras de turno son inventadas.
@@ -140,6 +141,15 @@ async function notificar(titulo, texto) {
 }
 
 // ---------- Pantallas ----------
+// ---------- Post-it: avisos para todos y notas personales ----------
+const memoria = {};
+const misNotas = () => { try { return JSON.parse(leer('notas-' + yo) ?? memoria[yo] ?? '[]'); } catch { return []; } };
+const guardarNotas = n => { memoria[yo] = JSON.stringify(n); escribir('notas-' + yo, memoria[yo]); };
+function postits(notas, borrar) {
+  return [...notas].sort((a, b) => (a.fecha || '9').localeCompare(b.fecha || '9')).map(n => `<div class="postit">${n.de ? `<small>${esc(n.de)} · ${gestor() ? (n.para ? 'para ' + esc(n.para) : 'para todos') : (n.para ? 'solo para ti' : 'para todos')}</small>` : ''}${n.fecha ? `<b>${esc(dia(n.fecha))}</b>` : ''}<p>${esc(n.texto)}</p>${borrar ? `<button data-a="${borrar}" data-id="${esc(n.id)}" aria-label="Borrar nota">✕</button>` : ''}</div>`).join('');
+}
+const formNota = (tipo, pista) => `<form id="nota" data-tipo="${tipo}">${tipo === 'aviso' ? `<label class="campo ancho"><span>Para quién</span><select name="para"><option value="">Todos</option>${AGENTES.map(a => `<option>${a}</option>`).join('')}</select></label>` : ''}<textarea name="texto" rows="2" maxlength="200" required placeholder="${pista}" aria-label="${pista}"></textarea><label class="campo"><span>Día (opcional)</span><input type="date" name="fecha"></label><button class="pri">Pegar nota</button></form>`;
+
 const vistas = {
   inicio() {
     const hoy = iso(new Date()), toca = leToca();
@@ -158,10 +168,14 @@ const vistas = {
       extra = `<div class="card"><span class="mu">Tu próximo extra</span><div><b>${mio ? `${esc(dia(mio[1].fecha))} · ${TURNOS[mio[1].turno]}` : 'No tienes ninguno cogido'}</b></div></div>`;
     }
     return `<section class="portada"><img src="escudo.png" width="128" height="122" alt="">
-      <h2>${gestor() ? 'Hola, gestor' : `Hola, ${yo}`}</h2><p class="mu">${esc(fecha)}</p></section>
+      <h2>${gestor() ? `Hola, ${JEFES[yo].toLowerCase()}` : `Hola, ${yo}`}</h2><p class="mu">${esc(fecha)}</p></section>
       <div class="card ${toca === yo ? 'aviso' : 'turnoDe'}"><div class="fila"><div>${toca === yo ? '<b>Te toca elegir</b>' : toca ? `Ahora elige <b>${toca}</b>` : '<b>Reparto cerrado</b>'}</div>${ir('turnos', toca === yo ? 'Elegir turno' : 'Ver turnos', toca === yo ? 'pri' : '')}</div></div>
       <div class="datos">${datos}</div>${extra}
-      <div class="botones">${ir('cuadrante', 'Ver cuadrante')}${gestor() ? ir('gestion', 'Gestionar', 'pri') : ir('clasif', 'Clasificación')}</div>`;
+      <div class="botones">${ir('cuadrante', 'Ver cuadrante')}${gestor() ? ir('gestion', 'Gestionar', 'pri') : ir('clasif', 'Clasificación')}</div>
+      <h3>Tablón de avisos</h3><div class="corcho">${postits((estado.avisos || []).filter(n => gestor() || !n.para || n.para === yo), gestor() ? 'quitaraviso' : '') || '<p class="mu">No hay avisos.</p>'}</div>
+      ${gestor() ? `<div class="card">${formNota('aviso', 'Escribe el aviso')}</div>`
+        : `<h3>Mi agenda</h3><div class="corcho">${postits(misNotas(), 'quitarnota') || '<p class="mu">Aún no tienes notas.</p>'}</div>
+      <div class="card">${formNota('mia', 'Escribe tu nota')}<p class="mu">Solo se guarda en este móvil. No escribas datos de terceros.</p></div>`}`;
   },
   turnos() {
     const toca = leToca();
@@ -224,7 +238,7 @@ const vistas = {
 function pintar() {
   if (!estado) return;
   // No repintar mientras alguien está rellenando un formulario
-  const escribiendo = document.activeElement?.matches?.('#vista input, #vista select') || (vista === 'gestion' && $('#baremo')?.dataset.sucio);
+  const escribiendo = document.activeElement?.matches?.('#vista input, #vista select, #vista textarea') || (vista === 'gestion' && $('#baremo')?.dataset.sucio);
   const pest = document.querySelector('nav [data-v=gestion]');
   pest.hidden = !gestor(); pest.style.display = gestor() ? '' : 'none';
   if (vista === 'gestion' && !gestor()) vista = 'turnos';
@@ -237,7 +251,7 @@ function pintar() {
   ultimoAvisado = clave;
 }
 
-$('#yo').innerHTML = AGENTES.map(a => `<option ${a === yo ? 'selected' : ''}>${a}</option>`).join('') + `<option value="GESTOR" ${gestor() ? 'selected' : ''}>Gestor</option>`;
+$('#yo').innerHTML = AGENTES.map(a => `<option ${a === yo ? 'selected' : ''}>${a}</option>`).join('') + Object.entries(JEFES).map(([v, t]) => `<option value="${v}" ${yo === v ? 'selected' : ''}>${t}</option>`).join('');
 $('#yo').onchange = e => { yo = e.target.value; multi = false; marcadas.clear(); escribir('yo', yo); ultimoAvisado = ''; pintar(); };
 document.querySelector('nav').onclick = e => { const v = e.target.closest('button')?.dataset.v; if (v) { vista = v; multi = false; marcadas.clear(); document.activeElement.blur(); pintar(); } };
 
@@ -312,6 +326,8 @@ $('#vista').onclick = async e => {
   if (a === 'multi') { multi = !multi; marcadas.clear(); pintar(); }
   if (a === 'cambiar' && marcadas.size) editar([...marcadas].map(k => k.split('|')));
   if (a === 'ir') { vista = t.dataset.v; multi = false; marcadas.clear(); pintar(); scrollTo(0, 0); }
+  if (a === 'quitarnota') { guardarNotas(misNotas().filter(n => n.id !== id)); pintar(); }
+  if (a === 'quitaraviso') guardar(est => { est.avisos = (est.avisos || []).filter(n => n.id !== id); });
   if (a === 'mes') { mes = new Date(mes.getFullYear(), mes.getMonth() + Number(t.dataset.n), 1); pintar(); }
   if (a === 'elegir') elegir(id);
   if (a === 'pasar') pasar(yo);
@@ -346,6 +362,12 @@ $('#vista').onsubmit = e => {
     est.ofertas['o' + Date.now()] = { fecha:f.fecha, turno:f.turno, agente:'' };
     est.pasadas = 0; anota(est, `Publicado turno de ${TURNOS[f.turno].toLowerCase()} del ${dia(f.fecha)}`);
   });
+  if (form.id === 'nota') {
+    const nota = { id:'p' + Date.now(), texto:f.texto.trim(), fecha:f.fecha || '' };
+    if (!nota.texto) return;
+    if (form.dataset.tipo === 'mia') { guardarNotas([...misNotas(), nota]); pintar(); }
+    else { const aviso = { ...nota, de:JEFES[yo], para:f.para || '' }; guardar(est => { est.avisos = [...(est.avisos || []), aviso]; anota(est, `Aviso de ${aviso.de} para ${aviso.para || 'todos'}`); }); }
+  }
   if (form.id === 'baremo') guardar(est => {
     const r = calcular(f), actual = ordenar(est.puntos, est.detalle)[est.turno];
     est.detalle ||= {};

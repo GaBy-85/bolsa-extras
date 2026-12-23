@@ -93,3 +93,12 @@ button.dato{align-items:flex-start;text-align:left;margin:0;color:var(--tx)}butt
 .bloqueada{border-style:dashed;background:var(--card)}.bloqueada b{color:var(--mu)}
 .razon{margin-top:5px;font-size:13px;font-weight:700;color:#ff8c9c}
 .candado{font-size:12px;font-weight:800;color:var(--mu);border:1px solid var(--linea);border-radius:10px;padding:7px 10px;white-space:nowrap}
+h3{font-size:15px;font-weight:800;color:var(--oro);margin:20px 0 10px}
+textarea{font:inherit;font-size:15px;color:var(--tx);background:var(--card2);border:1px solid var(--linea);border-radius:12px;padding:10px 13px;flex:1 0 100%;resize:vertical;min-width:0}
+.corcho{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:12px}.corcho>.mu{margin:0}
+.postit{position:relative;background:linear-gradient(160deg,#ffec8a,#f7d548);color:#2a2100;border-radius:3px 3px 16px 3px;padding:14px 30px 14px 12px;box-shadow:0 10px 18px #0007;transform:rotate(-1.2deg);overflow-wrap:anywhere}
+.postit:nth-child(even){transform:rotate(1.2deg);background:linear-gradient(160deg,#ffd9a0,#f5b45c)}
+.postit b{font-size:12px;text-transform:uppercase}.postit p{margin:4px 0 0;font-weight:600;font-size:14px;white-space:pre-wrap}
+.postit button{position:absolute;top:4px;right:4px;border:0;background:none;box-shadow:none;color:#2a2100;padding:4px 8px}
+.postit small{display:block;font-size:10px;font-weight:800;text-transform:uppercase;opacity:.7;margin-bottom:4px}
+header select{max-width:118px}
